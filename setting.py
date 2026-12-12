@@ -1,14 +1,18 @@
 # 米游社的Salt
 # java提取，会跟随版本更新
-mihoyobbs_salt = "b0EofkfMKq2saWV9fwux18J5vzcFTlex"
-mihoyobbs_salt_web = "DlOUwIupfU6YespEUWDJmXtutuXV6owG"
+mihoyobbs_salt = "9c7b896d7483e9070b27c55f1959c4d5"
+mihoyobbs_salt_web = "4751cb5557bfad5e249e58462c39fb0a"
 # so提取 一般不会变
 mihoyobbs_salt_x4 = "xV8v4Qu54lUKrEYFZkJhB8cuOh9Asafs"
 mihoyobbs_salt_x6 = "t0qEgfub6cvueAPgR5m9aQWWVciEer7v"
+#passport 需要的salt，一般不变
+mihoyobbs_salt_passport = "JwYDpKvLj6MrMqqYU6jTKF17KNO2PXoS"
 # 部分接口要带
-mihoyobbs_verify_key = "bll8iq97cem8"
+mihoyobbs_app_id = "bll8iq97cem8"
+mihoyobbs_verify_key = mihoyobbs_app_id
 # 米游社的版本
-mihoyobbs_version = "2.99.1"  # Salt和Version相互对应
+mihoyobbs_version = "2.117.0"  # Salt和Version相互对应
+mihoyobbs_passport_version = "2.44.0"
 # 米游社的客户端类型
 mihoyobbs_Client_type = "2"  # 1为ios 2为安卓
 mihoyobbs_Client_type_web = "5"  # 4为pc web 5为mobile web
@@ -34,6 +38,7 @@ game_id2name = {
     "hkrpg_cn": "崩坏：星穹铁道",
     "nap_cn": "绝区零",
     "abc_cn": "崩坏：因缘精灵",
+    "hyg_cn": "星布谷地",
 }
 
 game_id2config = {
@@ -44,6 +49,7 @@ game_id2config = {
     "hkrpg_cn": "honkaisr",
     "nap_cn": "zzz",
     "abc_cn": "hna",
+    "hyg_cn": "planet",
 }
 
 # 游戏签到的请求头
@@ -71,6 +77,7 @@ passport_api = "https://passport-api.mihoyo.com"
 
 account_Info_url = web_api + "/binding/api/getUserGameRolesByCookie"
 get_token_by_stoken = f"{passport_api}/account/ma-cn-session/app/getTokenBySToken"
+passport_exchange_url = f"{passport_api}/account/ma-cn-session/app/exchange"
 
 # 米游社的API列表
 bbs_account_info = "https://webapi.account.mihoyo.com/Api/cookie_accountinfo_by_loginticket"
@@ -87,9 +94,10 @@ bbs_captcha_verify = f"{bbs_api}/misc/api/verifyVerification"
 
 # 通用游戏签到API和设置
 cn_game_lang = "zh-cn"
-cn_game_checkin_rewards = f"{web_api}/event/luna/home?lang={cn_game_lang}"
-cn_game_is_signurl = f"{web_api}/event/luna/info?lang={cn_game_lang}"
-cn_game_sign_url = f"{web_api}/event/luna/sign"
+cn_game_base = f"{web_api}/event/luna"
+cn_game_checkin_rewards = f"{cn_game_base}/home?lang={cn_game_lang}"
+cn_game_is_signurl = f"{cn_game_base}/info?lang={cn_game_lang}"
+cn_game_sign_url = f"{cn_game_base}/sign"
 
 hk4e_api_base_url = 'https://hk4e-api.mihoyo.com'
 # 获取hk4e token对应的账号信息
@@ -126,6 +134,11 @@ zzz_game_is_signurl = f"{zzz_web_api}/event/luna/zzz/info?lang={cn_game_lang}"
 zzz_game_sign_url = f"{zzz_web_api}/event/luna/zzz/sign"
 zzz_act_id = "e202406242138391"
 
+planet_game_checkin_rewards = f"{cn_game_base}/hyg/home?lang={cn_game_lang}"
+planet_game_is_signurl = f"{cn_game_base}/hyg/info?lang={cn_game_lang}"
+planet_game_sign_url = f"{cn_game_base}/hyg/sign"
+planet_act_id = "e202611241658231"
+
 # 云原神相关api
 cloud_genshin_api = "https://api-cloudgame.mihoyo.com"
 cloud_genshin_sgin = f"{cloud_genshin_api}/hk4e_cg_cn/wallet/wallet/get"
@@ -141,6 +154,7 @@ os_honkai_sr_act_id = "e202303301540311"
 os_honkai3rd_act_id = "e202110291205111"
 os_tearsofthemis_act_id = "e202202281857121"
 os_zzz_act_id = "e202406031448091"
+os_planet_act_id = "e202611201450041"
 
 # 国际服云原神
 cloud_genshin_api_os = "https://sg-cg-api.hoyoverse.com"

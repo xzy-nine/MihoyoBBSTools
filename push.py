@@ -12,13 +12,13 @@ from loghelper import log
 from configparser import ConfigParser, NoOptionError
 
 title = {
-    -99: "「米游社脚本」依赖缺失",
-    -2: "「米游社脚本」StatusID 错误",
-    -1: "「米游社脚本」Config版本已更新",
-    0: "「米游社脚本」执行成功!",
-    1: "「米游社脚本」执行失败!",
-    2: "「米游社脚本」部分账号执行失败！",
-    3: "「米游社脚本」社区/游戏道具签到触发验证码！"
+    -99: "「米游社签到」依赖缺失",
+    -2: "「米游社签到」StatusID 错误",
+    -1: "「米游社签到」Config版本已更新",
+    0: "「米游社签到」执行成功!",
+    1: "「米游社签到」执行失败!",
+    2: "「米游社签到」部分账号执行失败！",
+    3: "「米游社签到」社区/游戏道具签到触发验证码！"
 }
 
 
@@ -160,6 +160,44 @@ class PushHandler:
             json=data
         )
 
+    def qbot(self, status_id, push_message):
+        """
+        QQ机器人单聊推送
+        """
+        appid = self.cfg.get('qbot', 'appid', fallback='').strip()
+        secret = self.cfg.get('qbot', 'secret', fallback='').strip()
+        openid = self.cfg.get('qbot', 'openid', fallback='').strip()
+        if not appid or not secret or not openid:
+            log.error("QQ机器人 推送失败！请检查 appid、secret、openid 配置")
+            return
+
+        token_rep = self.http.post(
+            url="https://api.bot.qq.com/app/getAppAccessToken",
+            json={"appId": appid, "clientSecret": secret}
+        ).json()
+        access_token = token_rep.get("access_token")
+        if not access_token:
+            log.error(f"QQ机器人 获取 access_token 失败：{token_rep}")
+            return
+
+        rep = self.http.post(
+            url=f"https://api.bot.qq.com/v2/users/{openid}/messages",
+            headers={"Authorization": f"QQBot {access_token}"},
+            json={
+                "content": get_push_title(status_id) + "\r\n" + push_message,
+                "msg_type": 0
+            }
+        )
+        try:
+            rep_json = rep.json()
+        except ValueError:
+            log.error(f"QQ机器人 推送失败！{rep.status_code} {rep.text}")
+            return
+        if rep.status_code == 200 and rep_json.get("id"):
+            log.info("QQ机器人 推送成功！")
+        else:
+            log.error(f"QQ机器人 推送失败！{rep.status_code} {rep.text}")
+
     # 感谢 @islandwind 提供的随机壁纸api 个人主页：https://space.bilibili.com/7600422
     def smtp(self, status_id, push_message):
         """
@@ -167,6 +205,8 @@ class PushHandler:
         """
         import smtplib
         from email.mime.text import MIMEText
+        from email.header import Header
+        from email.utils import formataddr
 
         def get_background_url():
             try:
@@ -198,9 +238,11 @@ class PushHandler:
                                         background_info=get_background_img_info(image_url))
         smtp_info = self.cfg["smtp"]
         message = MIMEText(message, "html", "utf-8")
-        message['Subject'] = smtp_info["subject"]
+        message['Subject'] = Header(smtp_info["subject"], "utf-8").encode()
         message['To'] = smtp_info["toaddr"]
-        message['From'] = f"{smtp_info['subject']}<{smtp_info['fromaddr']}>"
+        # 显示名（这里沿用邮件主题）必须单独按 RFC2047 编码，不能把 "显示名<地址>" 整串
+        # 交给 email 库编码，否则地址会被一并 base64 编码，addr-spec 非法，QQ 邮箱会回 550 拒收
+        message['From'] = formataddr((str(Header(smtp_info["subject"], "utf-8")), smtp_info['fromaddr']))
         if self.cfg.getboolean("smtp", "ssl_enable"):
             server = smtplib.SMTP_SSL(smtp_info["mailhost"], self.cfg.getint("smtp", "port"))
         else:
@@ -377,13 +419,14 @@ class PushHandler:
         qmsg
         """
         rep = self.http.post(
-            url=f'https://qmsg.zendee.cn/send/{self.cfg.get("qmsg", "key")}',
+            url=f'https://qmsg.zendee.cn/v3/send/{self.cfg.get("qmsg", "key")}',
             headers={"Content-Type": "application/x-www-form-urlencoded"},
             data={
-                "msg": get_push_title(status_id) + "\n" + push_message
+                "msg": get_push_title(status_id) + "\n" + push_message,
+                "group": self.cfg.get("qmsg", "group", fallback="")
             }
         ).json()
-        log.info(f"推送结果：{rep['reason']}")
+        log.info(f"推送结果：{rep['message']}")
 
     def discord(self, status_id, push_message):
         import pytz
