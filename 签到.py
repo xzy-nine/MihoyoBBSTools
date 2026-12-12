@@ -12,8 +12,10 @@ import time
 
 # 获取脚本所在目录
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-# 虚拟环境中的 Python 解释器
+# 虚拟环境中的 Python 解释器 (兼容 Windows Scripts 和 msys64 bin)
 PYTHON_EXE = os.path.join(BASE_DIR, "bbs", "Scripts", "python.exe")
+if not os.path.exists(PYTHON_EXE):
+    PYTHON_EXE = os.path.join(BASE_DIR, "bbs", "bin", "python.exe")
 # 依赖文件
 REQUIREMENTS = os.path.join(BASE_DIR, "requirements.txt")
 # 主程序
